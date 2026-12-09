@@ -36,19 +36,24 @@ check_positive <- function(x, arg) {
   invisible(x)
 }
 
-#' Simulate potency data with a known MSR
+#' Simulate potency data for teaching
 #'
 #' Generates paired potency results (for example IC50 or EC50 values) for a
 #' Replicate-Experiment study. True log10 potencies are uniform between -3
-#' and 3, and each run adds normal error on the log10 scale sized so that
-#' the expected minimum significant ratio (MSR) is `msr`.
+#' and 3, and each run adds normal error on the log10 scale.
 #'
-#' The within-run standard deviation on the log10 scale is
-#' \eqn{s = \log_{10}(MSR) / (2\sqrt{2})}, because
-#' \eqn{MSR = 10^{2\sqrt{2}s}}.
+#' `msr` is the population MSR. The within-run standard deviation on the
+#' log10 scale is \eqn{s = \log_{10}(MSR) / 2}, not the
+#' \eqn{\log_{10}(MSR) / (2\sqrt{2})} implied by
+#' \eqn{MSR = 10^{2\sqrt{2}s}}. The extra \eqn{\sqrt{2}} is the additional
+#' variability expected in one specific Replicate-Experiment (n samples
+#' tested in 2 independent runs), so the data sets look like real studies.
+#' As a result, [repexp_potency()] on a large simulated set gives an MSR of
+#' about \eqn{MSR^{\sqrt{2}}}. This matches `msr_data()` in the source code,
+#' written for teaching data sets.
 #'
 #' @param n Number of samples.
-#' @param msr Target minimum significant ratio, greater than 1.
+#' @param msr Population minimum significant ratio, greater than 1.
 #' @param shift Fold shift applied to every `Exp2` value, to simulate a
 #'   systematic difference between runs. `1` means no shift.
 #' @return A tibble with columns `Sample` (random 7-digit integer ID), `Exp1`
@@ -66,7 +71,7 @@ sim_msr <- function(n, msr, shift = 1) {
   if (msr <= 1) {
     stop("`msr` must be greater than 1.", call. = FALSE)
   }
-  sd <- log10(msr) / (2 * sqrt(2))
+  sd <- log10(msr) / 2
   ids <- sim_ids(n)
   true_value <- stats::runif(n, -3, 3)
   out <- sim_pairs(ids, true_value, sd)
@@ -76,22 +81,28 @@ sim_msr <- function(n, msr, shift = 1) {
   out
 }
 
-#' Simulate efficacy data with a known MSD
+#' Simulate efficacy data
 #'
 #' Generates paired efficacy results (for example percent activity) for a
-#' Replicate-Experiment study, with normal error sized so that the expected
-#' minimum significant difference (MSD) is `msd`.
+#' Replicate-Experiment study, with normal within-run error.
 #'
-#' * `sim_msd()` draws true values across the whole range, -20 to 120.
-#' * `sim_msd_inactive()` draws inactive samples, -20 to 20.
-#' * `sim_msd_active()` draws active samples, 50 to 120.
+#' * `sim_msd()` draws true values across the whole range, -20 to 120. Its
+#'   within-run standard deviation is \eqn{s = MSD / 2}, which adds the
+#'   extra \eqn{\sqrt{2}} variability expected in one specific
+#'   Replicate-Experiment (n samples tested in 2 independent runs), for
+#'   teaching data sets. [repexp_efficacy()] on a large simulated set gives
+#'   an MSD of about \eqn{\sqrt{2} \times MSD}.
+#' * `sim_msd_inactive()` draws inactive samples, -20 to 20, and
+#'   `sim_msd_active()` draws active samples, 50 to 120. Their within-run
+#'   standard deviation is \eqn{s = MSD / (2\sqrt{2})}, from
+#'   \eqn{MSD = 2\sqrt{2}s}, so the simulated MSD matches `msd`.
 #'
-#' The within-run standard deviation is \eqn{s = MSD / (2\sqrt{2})}, because
-#' \eqn{MSD = 2\sqrt{2}s}.
+#' These match `msd_data()`, `msd_inact()` and `msd_act()` in the source
+#' code.
 #'
 #' @param n Number of samples.
-#' @param msd Target minimum significant difference, in the units of the
-#'   efficacy result.
+#' @param msd Population minimum significant difference, in the units of
+#'   the efficacy result.
 #' @param shift Amount added to every `Exp2` value, to simulate a systematic
 #'   difference between runs.
 #' @return A tibble with columns `Sample` (random 7-digit integer ID), `Exp1`
@@ -104,28 +115,30 @@ sim_msr <- function(n, msr, shift = 1) {
 #' eff <- sim_msd(32, msd = 20)
 #' head(eff)
 sim_msd <- function(n, msd, shift = 0) {
-  sim_msd_range(n, msd, shift, lower = -20, upper = 120)
+  sim_msd_range(n, msd, shift, lower = -20, upper = 120, sd_divisor = 2)
 }
 
 #' @rdname sim_msd
 #' @export
 sim_msd_inactive <- function(n, msd, shift = 0) {
-  sim_msd_range(n, msd, shift, lower = -20, upper = 20)
+  sim_msd_range(n, msd, shift, lower = -20, upper = 20,
+                sd_divisor = 2 * sqrt(2))
 }
 
 #' @rdname sim_msd
 #' @export
 sim_msd_active <- function(n, msd, shift = 0) {
-  sim_msd_range(n, msd, shift, lower = 50, upper = 120)
+  sim_msd_range(n, msd, shift, lower = 50, upper = 120,
+                sd_divisor = 2 * sqrt(2))
 }
 
-sim_msd_range <- function(n, msd, shift, lower, upper) {
+sim_msd_range <- function(n, msd, shift, lower, upper, sd_divisor) {
   check_count(n)
   check_positive(msd, "msd")
   if (!is.numeric(shift) || length(shift) != 1 || is.na(shift)) {
     stop("`shift` must be a single number.", call. = FALSE)
   }
-  sd <- msd / (2 * sqrt(2))
+  sd <- msd / sd_divisor
   ids <- sim_ids(n)
   true_value <- stats::runif(n, lower, upper)
   out <- sim_pairs(ids, true_value, sd)

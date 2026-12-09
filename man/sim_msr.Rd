@@ -2,14 +2,14 @@
 % Please edit documentation in R/simulate.R
 \name{sim_msr}
 \alias{sim_msr}
-\title{Simulate potency data with a known MSR}
+\title{Simulate potency data for teaching}
 \usage{
 sim_msr(n, msr, shift = 1)
 }
 \arguments{
 \item{n}{Number of samples.}
 
-\item{msr}{Target minimum significant ratio, greater than 1.}
+\item{msr}{Population minimum significant ratio, greater than 1.}
 
 \item{shift}{Fold shift applied to every \code{Exp2} value, to simulate a
 systematic difference between runs. \code{1} means no shift.}
@@ -21,13 +21,18 @@ and \code{Exp2} (potencies on the linear scale).
 \description{
 Generates paired potency results (for example IC50 or EC50 values) for a
 Replicate-Experiment study. True log10 potencies are uniform between -3
-and 3, and each run adds normal error on the log10 scale sized so that
-the expected minimum significant ratio (MSR) is \code{msr}.
+and 3, and each run adds normal error on the log10 scale.
 }
 \details{
-The within-run standard deviation on the log10 scale is
-\eqn{s = \log_{10}(MSR) / (2\sqrt{2})}, because
-\eqn{MSR = 10^{2\sqrt{2}s}}.
+\code{msr} is the population MSR. The within-run standard deviation on the
+log10 scale is \eqn{s = \log_{10}(MSR) / 2}, not the
+\eqn{\log_{10}(MSR) / (2\sqrt{2})} implied by
+\eqn{MSR = 10^{2\sqrt{2}s}}. The extra \eqn{\sqrt{2}} is the additional
+variability expected in one specific Replicate-Experiment (n samples
+tested in 2 independent runs), so the data sets look like real studies.
+As a result, \code{\link[=repexp_potency]{repexp_potency()}} on a large simulated set gives an MSR of
+about \eqn{MSR^{\sqrt{2}}}. This matches \code{msr_data()} in the source code,
+written for teaching data sets.
 }
 \examples{
 set.seed(1)

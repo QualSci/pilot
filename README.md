@@ -21,7 +21,7 @@ repexp computes:
   limits of agreement;
 * a Bland-Altman style plot and a run-versus-run plot.
 
-It can also simulate paired data with a known MSD or MSR, for testing.
+It can also simulate paired data for a given MSD or MSR, for teaching and testing.
 
 ### Installation
 

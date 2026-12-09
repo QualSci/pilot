@@ -4,7 +4,7 @@
 \alias{sim_msd}
 \alias{sim_msd_inactive}
 \alias{sim_msd_active}
-\title{Simulate efficacy data with a known MSD}
+\title{Simulate efficacy data}
 \usage{
 sim_msd(n, msd, shift = 0)
 
@@ -15,8 +15,8 @@ sim_msd_active(n, msd, shift = 0)
 \arguments{
 \item{n}{Number of samples.}
 
-\item{msd}{Target minimum significant difference, in the units of the
-efficacy result.}
+\item{msd}{Population minimum significant difference, in the units of
+the efficacy result.}
 
 \item{shift}{Amount added to every \code{Exp2} value, to simulate a systematic
 difference between runs.}
@@ -27,18 +27,24 @@ and \code{Exp2}.
 }
 \description{
 Generates paired efficacy results (for example percent activity) for a
-Replicate-Experiment study, with normal error sized so that the expected
-minimum significant difference (MSD) is \code{msd}.
+Replicate-Experiment study, with normal within-run error.
 }
 \details{
 \itemize{
-\item \code{sim_msd()} draws true values across the whole range, -20 to 120.
-\item \code{sim_msd_inactive()} draws inactive samples, -20 to 20.
-\item \code{sim_msd_active()} draws active samples, 50 to 120.
+\item \code{sim_msd()} draws true values across the whole range, -20 to 120. Its
+within-run standard deviation is \eqn{s = MSD / 2}, which adds the
+extra \eqn{\sqrt{2}} variability expected in one specific
+Replicate-Experiment (n samples tested in 2 independent runs), for
+teaching data sets. \code{\link[=repexp_efficacy]{repexp_efficacy()}} on a large simulated set gives
+an MSD of about \eqn{\sqrt{2} \times MSD}.
+\item \code{sim_msd_inactive()} draws inactive samples, -20 to 20, and
+\code{sim_msd_active()} draws active samples, 50 to 120. Their within-run
+standard deviation is \eqn{s = MSD / (2\sqrt{2})}, from
+\eqn{MSD = 2\sqrt{2}s}, so the simulated MSD matches \code{msd}.
 }
 
-The within-run standard deviation is \eqn{s = MSD / (2\sqrt{2})}, because
-\eqn{MSD = 2\sqrt{2}s}.
+These match \code{msd_data()}, \code{msd_inact()} and \code{msd_act()} in the source
+code.
 }
 \examples{
 set.seed(1)

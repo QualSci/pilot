@@ -6,12 +6,11 @@
   differences are listed below.
 * Functions are renamed to snake_case (`repexp.efficacy()` is now
   `repexp_efficacy()`, and so on); see the table in README.md.
-* `sim_msr()` and `sim_msd()` now produce data whose MSR or MSD matches the
-  value requested. The source `msr_data()` and `msd_data()` used a
-  within-run SD of `log10(MSR) / 2` and `MSD / 2`, which gives data with an
-  MSR of about `MSR^sqrt(2)` and an MSD of about `sqrt(2) * MSD` (for example
-  MSR 4.7 when asked for 3). They now use `/ (2 * sqrt(2))`, as
-  `msd_inact()`, `msd_act()` and `R/TestData.R` already did.
+* The simulators keep the source code's error SD. `sim_msr()` and
+  `sim_msd()` use `log10(MSR) / 2` and `MSD / 2`, which adds the extra
+  sqrt(2) variability expected in one specific Replicate-Experiment, for
+  teaching data sets. `sim_msd_inactive()` and `sim_msd_active()` use
+  `MSD / (2 * sqrt(2))`. The help pages now explain the difference.
 * `repexp_save()` writes to the folder you give it, instead of always under
   `Reports/` in the working directory, and uses `utils::write.csv()`.
 * Inputs are checked, with clear errors for missing columns, missing values,

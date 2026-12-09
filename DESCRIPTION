@@ -16,7 +16,7 @@ Description: Functions for analysing a Replicate-Experiment study, in which
     Spearman correlation between runs, following the NIH Assay Guidance
     Manual. Also flags sample pairs outside the limits of agreement, draws
     Bland-Altman style and run-versus-run plots, and simulates paired data
-    with a known MSD or MSR for testing. Adapted from the analysis functions
+    for a given MSD or MSR for teaching and testing. Adapted from the analysis functions
     in the 'Replicate-Experiment' repository
     <https://github.com/QualSci/Replicate-Experiment>.
 License: MIT + file LICENSE

@@ -16,6 +16,32 @@ test_that("simulators are reproducible with a seed", {
   expect_identical(a, b)
 })
 
+test_that("sim_msr and sim_msd match the source code for a seed", {
+  # Source msr_data() and msd_data(): sample IDs, runif true values, then
+  # purrr::map(TrueMeas, \(m) rnorm(2, m, sd)), with sd = log10(MSR) / 2
+  # and MSD / 2.
+  src <- function(n, sd, lower, upper) {
+    ids <- sample(c(1000000:9999999), n)
+    true <- runif(n, lower, upper)
+    pairs <- lapply(true, function(m) rnorm(2, m, sd))
+    list(
+      ids = ids,
+      exp1 = vapply(pairs, `[`, numeric(1), 1),
+      exp2 = vapply(pairs, `[`, numeric(1), 2)
+    )
+  }
+  ref <- withr::with_seed(8, src(6, 20 / 2, -20, 120))
+  out <- withr::with_seed(8, sim_msd(6, 20))
+  expect_equal(out$Sample, ref$ids)
+  expect_equal(out$Exp1, ref$exp1)
+  expect_equal(out$Exp2, ref$exp2)
+
+  ref <- withr::with_seed(9, src(6, log10(3) / 2, -3, 3))
+  out <- withr::with_seed(9, sim_msr(6, 3))
+  expect_equal(out$Exp1, 10^ref$exp1)
+  expect_equal(out$Exp2, 10^ref$exp2)
+})
+
 test_that("draw order matches the source code for the same error SD", {
   # Source msd_inact(): sample IDs, then runif true values, then
   # purrr::map(TrueMeas, \(m) rnorm(2, m, sd)).
@@ -36,10 +62,12 @@ test_that("draw order matches the source code for the same error SD", {
   expect_equal(out$Exp2, ref$exp2)
 })
 
-test_that("simulated data recover the requested MSD and MSR", {
+test_that("simulated data have the documented spread", {
   withr::local_seed(123)
+  # sim_msd() and sim_msr() add the sqrt(2) variability of a single
+  # Replicate-Experiment, as the source msd_data() and msr_data() do.
   eff <- sim_msd(20000, 20)
-  expect_equal(2 * sd(eff$Exp1 - eff$Exp2), 20, tolerance = 0.03)
+  expect_equal(2 * sd(eff$Exp1 - eff$Exp2), 20 * sqrt(2), tolerance = 0.03)
 
   inact <- sim_msd_inactive(20000, 20)
   expect_equal(2 * sd(inact$Exp1 - inact$Exp2), 20, tolerance = 0.03)
@@ -49,7 +77,7 @@ test_that("simulated data recover the requested MSD and MSR", {
 
   pot <- sim_msr(20000, 3)
   msr <- 10^(2 * sd(log10(pot$Exp1) - log10(pot$Exp2)))
-  expect_equal(msr, 3, tolerance = 0.03)
+  expect_equal(msr, 3^sqrt(2), tolerance = 0.03)
 })
 
 test_that("shift moves Exp2", {
