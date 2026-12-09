@@ -1,0 +1,42 @@
+Package: repexp
+Title: Replicate-Experiment Analysis for Assay Validation
+Version: 0.1.0.9000
+Authors@R: c(
+    person("Jeffrey", "Weidner", , "33236486+Jeff-Qualsci@users.noreply.github.com",
+           role = c("aut", "cre", "cph"),
+           comment = c(ORCID = "0000-0002-0439-5447")),
+    person("Dante", "Smith", role = "aut",
+           comment = "Co-author of the Replicate-Experiment source code (GitHub: djsmith17)")
+  )
+Description: Functions for analysing a Replicate-Experiment study, in which
+    the same set of samples is tested in two independent assay runs. Computes
+    the minimum significant difference (MSD) for efficacy results or the
+    minimum significant ratio (MSR) for potency results, the mean difference
+    or ratio with its confidence limits, the limits of agreement, and the
+    Spearman correlation between runs, following the NIH Assay Guidance
+    Manual. Also flags sample pairs outside the limits of agreement, draws
+    Bland-Altman style and run-versus-run plots, and simulates paired data
+    for a given MSD or MSR for teaching and testing. Adapted from the analysis functions
+    in the 'Replicate-Experiment' repository
+    <https://github.com/QualSci/Replicate-Experiment>.
+License: MIT + file LICENSE
+URL: https://github.com/QualSci/pilot
+BugReports: https://github.com/QualSci/pilot/issues
+Depends:
+    R (>= 4.1.0)
+Imports:
+    dplyr (>= 1.1.0),
+    ggplot2 (>= 3.5.0),
+    ggrepel,
+    rlang,
+    stats,
+    tibble,
+    utils
+Suggests:
+    testthat (>= 3.0.0),
+    withr
+Config/testthat/edition: 3
+Encoding: UTF-8
+Language: en-US
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.2
